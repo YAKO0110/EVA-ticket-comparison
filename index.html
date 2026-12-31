@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 歐洲＋日本 機票價格與轉機時間比較表</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --accent: #2563eb;
+      --accent-light: #dbeafe;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 28px 32px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .rate-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .rate-box input {
+      width: 96px;
+      padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-light {
+      background: #fff;
+      color: #0f172a;
+    }
+
+    .btn-light:hover {
+      background: #f1f5f9;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card .label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .card .value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card .sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .card.highlight {
+      border-left: 4px solid var(--primary);
+    }
+
+    .card.highlight-blue {
+      border-left: 4px solid var(--accent);
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .section-header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+
+    th.num, td.num {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-jp {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge-eu {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .badge-save {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .badge-more {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .badge-warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .price-main {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+
+    .price-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .layover-note {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    .layover-note strong {
+      color: #0f172a;
+    }
+
+    .chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 260px 1fr 120px;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+
+    .chart-bar-bg {
+      background: #e2e8f0;
+      height: 20px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .chart-bar {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.3s ease;
+    }
+
+    .chart-bar.eu {
+      background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+    }
+
+    .chart-bar.jp {
+      background: linear-gradient(90deg, #14b8a6, #0f766e);
+    }
+
+    .insight-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .insight-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.86rem;
+    }
+
+    .insight-item h3 {
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 12px 10px 32px; }
+      header { padding: 20px; }
+      header h1 { font-size: 1.3rem; }
+      section { padding: 16px; }
+      .chart-row { grid-template-columns: 1fr; gap: 4px; }
+      .chart-row .chart-val { text-align: left; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .filter-group, .btn, .rate-box input { display: none !important; }
+      section, header, .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>2027 歐洲＋日本 機票價格與轉機時間比較表</h1>
+      <p>整合「台北出發歐洲 2 段不同點進出 (TWD)」與「日本出發中轉台北去歐洲 4 段聯程票 (JPY)」，支援即時匯率換算與排序篩選。</p>
+      <div class="meta-bar">
+        <div class="rate-box">
+          <label for="rateInput">匯率設定：1 JPY =</label>
+          <input id="rateInput" type="number" step="0.0001" value="0.2040" />
+          <span>TWD</span>
+        </div>
+        <div class="rate-box">
+          <label for="baseSelect">價差基準方案：</label>
+          <select id="baseSelect" style="padding:4px 8px;border-radius:6px;border:none;font-size:0.84rem;font-weight:600;color:#0f172a;"></select>
+        </div>
+        <button class="btn btn-light" onclick="window.print()">列印 / 存成 PDF</button>
+      </div>
+    </header>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <section>
+      <div class="section-header">
+        <div>
+          <h2>總覽價格長條圖（統一換算 TWD）</h2>
+          <p>由低至高排序，藍色為「台北出發歐洲 2 段票」，綠色為「日本出發中轉台北 4 段票」。</p>
+        </div>
+      </div>
+      <div class="chart-list" id="chartList"></div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <div>
+          <h2>全方案合併比較明細（共 11 筆）</h2>
+          <p>核心歐洲日期皆為 2027/12/01 去程、2027/12/14 回程；經濟艙經典 Standard（除 HAM 去程為 Q/V 艙外，餘皆 Q 艙）。</p>
+        </div>
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">全部 (11)</button>
+          <button class="filter-btn" data-filter="eu">歐洲 2 段票 (5)</button>
+          <button class="filter-btn" data-filter="jp">日本 4 段票 (6)</button>
+          <button class="filter-btn" data-sort="price">依台幣低→高排序</button>
+          <button class="filter-btn" data-sort="time">依截圖時間排序</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>類型 / 截圖</th>
+              <th>方案名稱與航線</th>
+              <th>去程 / 第 1 段</th>
+              <th>回程 / 第 4 段</th>
+              <th class="num">原幣總計</th>
+              <th class="num">折合台幣 (TWD)</th>
+              <th class="num">與基準價差</th>
+              <th>轉機／中停時間差與備註</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <div>
+          <h2>重點觀察與購票決策建議</h2>
+          <p>整理價格結構、台北中停門檻與機場銜接差異。</p>
+        </div>
+      </div>
+      <div class="insight-list">
+        <div class="insight-item">
+          <h3>1. 東京 4 段票 vs. 最低價歐洲票</h3>
+          <p>新加入的 <strong>MXP 進 / VIE 出 (48,836 TWD)</strong> 成為全方案最低價；若與 <strong>東京 HND/TSA 出發 4 段票 (260,910 JPY)</strong> 相比，東京票多約 4,379 元（但多一組台日來回機票，去回需跨松山/桃園機場）。若不介意多這約四千元換一趟東京，仍具高度彈性。</p>
+        </div>
+        <div class="insight-item">
+          <h3>2. 札幌 4 段票的 24 小時門檻</h3>
+          <p>從 <strong>9:30:13</strong> 可看出：只要<strong>只停一邊</strong>（去程停 28h30m、回程停 3h00m），總價仍維持 <strong>283,010 JPY</strong>；一旦<strong>雙向皆超過 24 小時</strong>（9:31:26 起，回程停 27h00m），票價立刻跳升 <strong>+15,800 JPY</strong> 到 <strong>298,810 JPY</strong>。</p>
+        </div>
+        <div class="insight-item">
+          <h3>3. 中停拉長到 30 天也不再加價</h3>
+          <p>一旦進入 <strong>298,810 JPY</strong> 的中停票價級距（9:31:26），後續無論去程提早到 <strong>11/01（停 30 天 4h30m）</strong>或回程延到 <strong>12/23（停 8 天 3h00m）</strong>，稅金與票價皆維持不變，適合把台北與兩趟日本行拆開運用。</p>
+        </div>
+        <div class="insight-item">
+          <h3>4. 歐洲 2 段票：直飛 vs. 漢堡轉機</h3>
+          <p><strong>MXP 進 / VIE 出 (48,836 TWD)</strong> 最便宜（去直飛、回 1 停，稅金僅 2,389 TWD）；若想雙向直飛則選 <strong>VIE 進 / MUC 出 (51,516 TWD)</strong> 或 <strong>MXP 進 / MUC 出 (52,001 TWD)</strong>；加入 <strong>HAM (漢堡)</strong> 需轉機 1 次（跳 V 艙），總價拉高至 <strong>57,333～60,718 TWD</strong>。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      註：預設匯率 1 JPY = 0.2040 TWD（依 2026/12/31 參考匯率 0.203961 四捨五入），不含信用卡海外刷卡手續費（約 1.5%）。您可於頁首自行修改匯率並即時重新計算。
+    </footer>
+  </div>
+
+  <script>
+    const DATA = [
+      {
+        id: "eu-mxp-vie",
+        type: "eu",
+        shot: "9:58:20",
+        name: "台北 2段：MXP 進 / VIE 出",
+        leg1: "12/01 23:10 TPE → 06:50+1 MXP（直飛 / Q）",
+        leg2: "12/14 14:55 VIE → 13:05+1 TPE（1停 / Q）",
+        fare: 46447,
+        tax: 2389,
+        total: 48836,
+        currency: "TWD",
+        note: "<strong>全方案最低價！</strong>稅金全場最低 (2,389 TWD)；去程直飛，回程轉機 1 次 (飛行 15h10m)。"
+      },
+      {
+        id: "eu-vie-muc",
+        type: "eu",
+        shot: "9:18:48",
+        name: "台北 2段：VIE 進 / MUC 出",
+        leg1: "12/01 23:25 TPE → 06:45+1 VIE（直飛 / Q）",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE（直飛 / Q）",
+        fare: 47174,
+        tax: 4342,
+        total: 51516,
+        currency: "TWD",
+        note: "<strong>歐洲 2 段最便宜</strong>，雙向直飛，免跨機場，稅金與 MXP/MUC 相同 (4,342 TWD)。"
+      },
+      {
+        id: "eu-mxp-muc",
+        type: "eu",
+        shot: "9:19:50",
+        name: "台北 2段：MXP 進 / MUC 出",
+        leg1: "12/01 23:10 TPE → 06:50+1 MXP（直飛 / Q）",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE（直飛 / Q）",
+        fare: 47659,
+        tax: 4342,
+        total: 52001,
+        currency: "TWD",
+        note: "雙向直飛，比 VIE/MUC 僅貴 485 TWD，路線最順暢。"
+      },
+      {
+        id: "eu-ham-mxp",
+        type: "eu",
+        shot: "9:23:05",
+        name: "台北 2段：HAM 進 / MXP 出",
+        leg1: "12/01 23:25 TPE → 10:05+1 HAM（1停 / Q,V）",
+        leg2: "12/14 11:00 MXP → 06:10+1 TPE（直飛 / Q）",
+        fare: 54502,
+        tax: 2831,
+        total: 57333,
+        currency: "TWD",
+        note: "去程轉機 1 次跳 V 艙使票價提高；但 MXP 回程稅金最低 (2,831 TWD)。"
+      },
+      {
+        id: "eu-ham-muc",
+        type: "eu",
+        shot: "9:23:05(下)",
+        name: "台北 2段：HAM 進 / MUC 出",
+        leg1: "12/01 23:25 TPE → 10:05+1 HAM（1停 / Q,V）",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE（直飛 / Q）",
+        fare: 55252,
+        tax: 5466,
+        total: 60718,
+        currency: "TWD",
+        note: "所有歐洲 2 段票最貴，去程轉機 1 次跳 V 艙且 MUC 離境稅金較高 (5,466 TWD)。"
+      },
+      {
+        id: "jp-tyo",
+        type: "jp",
+        shot: "9:24:46",
+        name: "日本 4段：東京 HND/TSA（24h內）",
+        leg1: "12/01 12:15 HND → 15:05 TSA<br><span class='price-sub'>+ 12/01 23:25 TPE → 07:05+1 MUC</span>",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE<br><span class='price-sub'>+ 12/15 16:30 TSA → 20:20 HND</span>",
+        fare: 229870,
+        tax: 31040,
+        total: 260910,
+        currency: "JPY",
+        note: "<strong>日本 4 段最便宜</strong><br>去程台北停 <strong>8 小時 20 分</strong>（需跨 TSA→TPE）<br>回程台北停 <strong>10 小時 00 分</strong>（需跨 TPE→TSA）"
+      },
+      {
+        id: "jp-cts-1",
+        type: "jp",
+        shot: "9:27:47",
+        name: "日本 4段：札幌 12/01去 / 12/15回",
+        leg1: "12/01 15:20 CTS → 18:55 TPE<br><span class='price-sub'>+ 12/01 23:25 TPE → 07:05+1 MUC</span>",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE<br><span class='price-sub'>+ 12/15 09:30 TPE → 14:05 CTS</span>",
+        fare: 251270,
+        tax: 31740,
+        total: 283010,
+        currency: "JPY",
+        note: "去程台北停 <strong>4 小時 30 分</strong>（18:55→23:25）<br>回程台北停 <strong>3 小時 00 分</strong>（06:30→09:30）<br>同機場 TPE 轉機最順暢。"
+      },
+      {
+        id: "jp-cts-2",
+        type: "jp",
+        shot: "9:30:13",
+        name: "日本 4段：札幌 11/30去 / 12/15回",
+        leg1: "11/30 15:20 CTS → 18:55 TPE<br><span class='price-sub'>+ 12/01 23:25 TPE → 07:05+1 MUC</span>",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE<br><span class='price-sub'>+ 12/15 09:30 TPE → 14:05 CTS</span>",
+        fare: 251270,
+        tax: 31740,
+        total: 283010,
+        currency: "JPY",
+        note: "去程台北停 <strong>1 天 4 小時 30 分</strong>（28.5h）<br>回程台北停 <strong>3 小時 00 分</strong>（06:30→09:30）<br>單邊中停台北<strong>未加價</strong>。"
+      },
+      {
+        id: "jp-cts-3",
+        type: "jp",
+        shot: "9:31:26",
+        name: "日本 4段：札幌 11/30去 / 12/16回",
+        leg1: "11/30 15:20 CTS → 18:55 TPE<br><span class='price-sub'>+ 12/01 23:25 TPE → 07:05+1 MUC</span>",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE<br><span class='price-sub'>+ 12/16 09:30 TPE → 14:05 CTS</span>",
+        fare: 267070,
+        tax: 31740,
+        total: 298810,
+        currency: "JPY",
+        note: "去程台北停 <strong>1 天 4 小時 30 分</strong>（28.5h）<br>回程台北停 <strong>1 天 3 小時 00 分</strong>（27h）<br><span class='badge badge-warn'>雙向超 24h，票價 +15,800 JPY</span>"
+      },
+      {
+        id: "jp-cts-4",
+        type: "jp",
+        shot: "9:32:34",
+        name: "日本 4段：札幌 11/01去 / 12/16回",
+        leg1: "11/01 15:20 CTS → 18:55 TPE<br><span class='price-sub'>+ 12/01 23:25 TPE → 07:05+1 MUC</span>",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE<br><span class='price-sub'>+ 12/16 09:30 TPE → 14:05 CTS</span>",
+        fare: 267070,
+        tax: 31740,
+        total: 298810,
+        currency: "JPY",
+        note: "去程台北停 <strong>30 天 4 小時 30 分</strong><br>回程台北停 <strong>1 天 3 小時 00 分</strong>（27h）<br>與上一組同價。"
+      },
+      {
+        id: "jp-cts-5",
+        type: "jp",
+        shot: "9:33:38",
+        name: "日本 4段：札幌 11/01去 / 12/23回",
+        leg1: "11/01 15:20 CTS → 18:55 TPE<br><span class='price-sub'>+ 12/01 23:25 TPE → 07:05+1 MUC</span>",
+        leg2: "12/14 11:30 MUC → 06:30+1 TPE<br><span class='price-sub'>+ 12/23 09:30 TPE → 14:05 CTS</span>",
+        fare: 267070,
+        tax: 31740,
+        total: 298810,
+        currency: "JPY",
+        note: "去程台北停 <strong>30 天 4 小時 30 分</strong><br>回程台北停 <strong>8 天 3 小時 00 分</strong><br>與 9:34:57 為同一行程，同價。"
+      }
+    ];
+
+    let currentFilter = "all";
+    let currentSort = "price";
+    let baseId = "eu-mxp-vie";
+
+    const rateInput = document.getElementById("rateInput");
+    const baseSelect = document.getElementById("baseSelect");
+
+    function initBaseSelect() {
+      baseSelect.innerHTML = DATA.map(d => `<option value="${d.id}" ${d.id === baseId ? "selected" : ""}>${d.name}</option>`).join("");
+    }
+
+    function toTWD(item, rate) {
+      return item.currency === "JPY" ? Math.round(item.total * rate) : item.total;
+    }
+
+    function formatNum(n) {
+      return n.toLocaleString("zh-TW");
+    }
+
+    function render() {
+      const rate = parseFloat(rateInput.value) || 0.204;
+      const baseItem = DATA.find(d => d.id === baseId) || DATA[0];
+      const baseTWD = toTWD(baseItem, rate);
+
+      const enriched = DATA.map(d => ({
+        ...d,
+        twd: toTWD(d, rate),
+        fareTwd: d.currency === "JPY" ? Math.round(d.fare * rate) : d.fare,
+        taxTwd: d.currency === "JPY" ? Math.round(d.tax * rate) : d.tax,
+        diff: toTWD(d, rate) - baseTWD
+      }));
+
+      // Summary cards
+      const minEu = [...enriched.filter(d => d.type === "eu")].sort((a, b) => a.twd - b.twd)[0];
+      const minJp = [...enriched.filter(d => d.type === "jp")].sort((a, b) => a.twd - b.twd)[0];
+      const maxAll = [...enriched].sort((a, b) => b.twd - a.twd)[0];
+      const jpDiff = minJp.twd - minEu.twd;
+
+      document.getElementById("summaryGrid").innerHTML = `
+        <div class="card highlight-blue">
+          <div class="label">歐洲 2 段票最低價</div>
+          <div class="value">NT$ ${formatNum(minEu.twd)}</div>
+          <div class="sub">${minEu.name}</div>
+        </div>
+        <div class="card highlight">
+          <div class="label">日本 4 段票最低價</div>
+          <div class="value">NT$ ${formatNum(minJp.twd)}</div>
+          <div class="sub">¥${formatNum(minJp.total)}（${minJp.name.replace("日本 4段：", "")}）</div>
+        </div>
+        <div class="card">
+          <div class="label">多買一組台日來回的門檻</div>
+          <div class="value">${jpDiff >= 0 ? "+" : ""}NT$ ${formatNum(jpDiff)}</div>
+          <div class="sub">東京 4 段票 vs. 台北飛 VIE/MUC</div>
+        </div>
+        <div class="card">
+          <div class="label">全方案最高價</div>
+          <div class="value">NT$ ${formatNum(maxAll.twd)}</div>
+          <div class="sub">${maxAll.name}</div>
+        </div>
+      `;
+
+      // Chart (sorted by price asc)
+      const byPrice = [...enriched].sort((a, b) => a.twd - b.twd);
+      const maxVal = maxAll.twd;
+      document.getElementById("chartList").innerHTML = byPrice.map(d => {
+        const pct = Math.max(12, Math.round((d.twd / maxVal) * 100));
+        return `
+          <div class="chart-row">
+            <div title="${d.name}"><strong>${d.shot}</strong> · ${d.name.replace("台北 2段：", "").replace("日本 4段：", "")}</div>
+            <div class="chart-bar-bg">
+              <div class="chart-bar ${d.type}" style="width:${pct}%"></div>
+            </div>
+            <div class="num chart-val"><strong>NT$ ${formatNum(d.twd)}</strong></div>
+          </div>
+        `;
+      }).join("");
+
+      // Filter & Sort table
+      let rows = enriched.filter(d => currentFilter === "all" ? true : d.type === currentFilter);
+      if (currentSort === "price") {
+        rows.sort((a, b) => a.twd - b.twd);
+      } else {
+        rows.sort((a, b) => a.shot.localeCompare(b.shot));
+      }
+
+      document.getElementById("tableBody").innerHTML = rows.map(d => {
+        const typeBadge = d.type === "jp"
+          ? `<span class="badge badge-jp">日本 4 段</span>`
+          : `<span class="badge badge-eu">歐洲 2 段</span>`;
+
+        let diffHtml = `<span class="price-sub">基準</span>`;
+        if (d.diff > 0) {
+          diffHtml = `<span class="badge badge-more">+NT$ ${formatNum(d.diff)}</span>`;
+        } else if (d.diff < 0) {
+          diffHtml = `<span class="badge badge-save">省 NT$ ${formatNum(Math.abs(d.diff))}</span>`;
+        }
+
+        const origPrice = d.currency === "JPY"
+          ? `JPY ${formatNum(d.total)}<div class="price-sub">票 ${formatNum(d.fare)} + 稅 ${formatNum(d.tax)}</div>`
+          : `TWD ${formatNum(d.total)}<div class="price-sub">票 ${formatNum(d.fare)} + 稅 ${formatNum(d.tax)}</div>`;
+
+        return `
+          <tr>
+            <td>${typeBadge}<div class="price-sub" style="margin-top:4px;">${d.shot}</div></td>
+            <td><strong>${d.name}</strong></td>
+            <td>${d.leg1}</td>
+            <td>${d.leg2}</td>
+            <td class="num">${origPrice}</td>
+            <td class="num"><div class="price-main">NT$ ${formatNum(d.twd)}</div></td>
+            <td class="num">${diffHtml}</td>
+            <td class="layover-note">${d.note}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    initBaseSelect();
+    rateInput.addEventListener("input", render);
+    baseSelect.addEventListener("change", (e) => {
+      baseId = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.filter) {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+        }
+        if (btn.dataset.sort) {
+          currentSort = btn.dataset.sort;
+          document.querySelectorAll("[data-sort]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+        }
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
